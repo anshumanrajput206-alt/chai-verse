@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chai Verse Café — Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Playfair+Display:wght@400;700&family=Nunito:ital,wght@0,300;0,600;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070608; --bg-2:#0f0e11; --card:#0f1014; --accent:#ffc857; --accent-2:#ffb05a; --muted:#bdbdbd; --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,200,87,0.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Montserrat,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;color:#fff;background:radial-gradient(1200px 600px at 10% 10%, rgba(255,200,87,0.03), transparent 6%), linear-gradient(180deg,var(--bg) 0%, var(--bg-2) 100%); -webkit-font-smoothing:antialiased;}
+
+    /* Utility */
+    .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+    /* NAV */
+    header{position:fixed;left:0;right:0;top:0;z-index:60;padding:18px 0;backdrop-filter: blur(8px);}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo-wrap{width:76px;height:76px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg, rgba(255,200,87,0.12), rgba(255,255,255,0.02));box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid rgba(255,200,87,0.08)}
+    .logo-wrap img{width:56px;height:56px;border-radius:12px;object-fit:cover}
+    .brand h1{font-family:'Playfair Display',serif;margin:0;font-size:20px;color:var(--accent);letter-spacing:0.6px}
+    nav{display:flex;gap:14px;align-items:center}
+    nav a{color:#dfe6ea;text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;font-size:14px;transition:all .2s ease}
+    nav a:hover{background:rgba(255,255,255,0.03);color:var(--accent)}
+    .nav-ctas{display:flex;gap:12px;align-items:center}
+    .btn{background:linear-gradient(180deg,var(--accent),var(--accent-2));color:#081018;padding:10px 16px;border-radius:12px;font-weight:800;text-decoration:none;box-shadow:0 12px 30px rgba(255,170,60,0.12);transition:transform .18s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff;padding:8px 12px}
+
+    /* HERO */
+    .hero{min-height:88vh;padding-top:110px;display:flex;align-items:center;position:relative;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1fr 460px;gap:48px;align-items:center}
+
+    .left{padding:20px}
+    .eyebrow{display:inline-block;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:7px 12px;border-radius:999px;color:var(--muted);font-weight:700;margin-bottom:18px}
+    h2.big{font-family:'Playfair Display',serif;font-size:56px;line-height:1.02;margin:0;color:var(--accent);text-shadow:0 10px 40px rgba(0,0,0,0.6)}
+    p.lead{color:#d7d7d7;margin-top:14px;font-size:18px;max-width:58ch}
+    .cta-row{margin-top:22px;display:flex;gap:12px}
+
+    /* RIGHT CARD */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008));padding:28px;border-radius:20px;border:1px solid var(--glass-2);backdrop-filter:blur(8px);box-shadow: 0 18px 60px rgba(2,2,6,0.7)}
+    .cup-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .cup{width:220px;height:170px;background:linear-gradient(180deg,#231815,#35221a);border-radius:0 0 110px 110px;position:relative;box-shadow:0 18px 60px rgba(0,0,0,0.7), inset 0 10px 30px rgba(255,255,255,0.02)}
+    .cup:before{content:'';position:absolute;left:26px;top:-38px;width:140px;height:88px;border-radius:60px 60px 0 0;border:10px solid rgba(255,255,255,0.03);transform:rotate(-6deg)}
+    .saucer{width:300px;height:34px;background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:999px;margin-top:18px}
+
+    /* SVG steam overrides (slightly larger for premium feel) */
+    .steam-svg-wrap{position:absolute;left:50%;transform:translateX(-50%);top:-88px;width:180px;height:300px;pointer-events:none;overflow:visible}
+    svg.wisp-svg{width:180px;height:300px;overflow:visible}
+
+    /* MENU GRID */
+    .menu-section{padding:70px 0;background:linear-gradient(180deg,transparent,rgba(255,255,255,0.01))}
+    .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .menu-card{background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008));padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);min-height:160px}
+    .menu-card h4{margin:0 0 10px 0;color:var(--accent);font-weight:700}
+    .menu-card ul{list-style:none;margin:0;padding:0;color:#dcdcdc;font-size:15px}
+    .menu-card li{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+    /* SPECIALS */
+    .specials{display:flex;gap:18px;margin-top:28px}
+    .spec-card{flex:1;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:center}
+    .spec-thumb{width:78px;height:78px;border-radius:12px;background:linear-gradient(135deg, rgba(255,200,87,0.12), rgba(255,255,255,0.02));display:grid;place-items:center;font-weight:800;color:#081018}
+
+    /* TESTIMONIALS */
+    .testimonials{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .testimonial{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+
+    /* FOOTER */
+    footer{padding:36px 0;text-align:center;color:#d0c9b8;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.35));margin-top:30px}
+
+    /* Animations */
+    @keyframes floaty{0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)}}
+    .cup{animation: floaty 6s ease-in-out infinite}
+
+    /* Responsive */
+    @media (max-width:1000px){.hero-grid{grid-template-columns:1fr;gap:28px}.menu-grid{grid-template-columns:repeat(2,1fr)}.logo-wrap{width:64px;height:64px}.brand h1{font-size:18px}}
+    @media (max-width:640px){.menu-grid{grid-template-columns:1fr}.testimonials{grid-template-columns:1fr}.cup{width:180px;height:140px}.steam-svg-wrap{left:60%;width:140px;height:220px}}
+
+    /* microinteractions */
+    .menu-card:hover{transform:translateY(-6px);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+    .btn.primary:hover{transform:translateY(-3px)}
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="logo-wrap"><img src="https://cdn.discordapp.com/attachments/1441632392803778630/1443238851857354863/Screenshot_2025-11-26_192543.png?ex=6928586c&is=692706ec&hm=d1e49b9d23e04674ca1e2024addc7496fca2e1690b4820c6a32542642d978375&" alt="logo"></div>
+        <div>
+          <h1>ChaiVerse</h1>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Premium — Handcrafted Brews</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="#menu">Menu</a>
+        <a href="#specials">Specials</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-ctas">
+        <a class="btn ghost" href="#">Reserve</a>
+        <a class="btn" href="https://wa.me/">Order</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="left">
+          <div class="eyebrow">Sip • Savor • Socialize</div>
+          <h2 class="big">Welcome to ChaiVerse — Where every sip tells a story</h2>
+          <p class="lead">Premium cafe vibes. Fresh brews, handcrafted cold coffees and a cozy corner to hang out. Open daily — drop by, reserve a table or place an order through WhatsApp.</p>
+          <div class="cta-row">
+            <a class="btn" href="#menu">Explore Menu</a>
+            <a class="btn ghost" href="#contact">Visit Us</a>
+          </div>
+
+          <div class="specials" id="specials">
+            <div class="spec-card">
+              <div class="spec-thumb">B</div>
+              <div>
+                <div style="font-weight:800;color:var(--accent)">Butterscotch Cold Brew</div>
+                <div style="color:#ccc;font-size:14px;margin-top:6px">Iced, velvety, finished with caramel foam.</div>
+              </div>
+            </div>
+
+            <div class="spec-card">
+              <div class="spec-thumb">H</div>
+              <div>
+                <div style="font-weight:800;color:var(--accent)">Hazelnut Latte</div>
+                <div style="color:#ccc;font-size:14px;margin-top:6px">Roasted hazelnut with a silky crema.</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <aside class="card" style="position:relative;">
+          <div class="cup-wrap">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="cup"></div>
+
+              <!-- SVG steam (kept JS-driven) -->
+              <div class="steam-svg-wrap" aria-hidden="true">
+                <svg class="wisp-svg" viewBox="-90 -20 180 300" preserveAspectRatio="xMidYMin meet"></svg>
+              </div>
+
+            </div>
+            <div style="text-align:center;margin-top:8px;color:#d6c8b0;font-weight:800">ChaiVerse Special</div>
+            <div style="margin-top:6px;color:#b9b5b5;font-size:14px">Butterscotch · Vanilla · Hazelnut · Classic</div>
+            <div class="saucer"></div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <section id="menu" class="menu-section">
+      <div class="container">
+        <h2 style="text-align:center;color:var(--accent);font-family:'Playfair Display',serif;margin-bottom:26px">Our Menu</h2>
+        <div class="menu-grid">
+          <div class="menu-card">
+            <h4>Hot</h4>
+            <ul>
+              <li>Chai Verse Special Tea — Signature</li>
+              <li>Espresso — Single / Double</li>
+              <li>Cappuccino</li>
+              <li>Latte — Hazelnut</li>
+              <li>Classic Filter Coffee</li>
+            </ul>
+          </div>
+
+          <div class="menu-card">
+            <h4>Cold Coffee & Shakes</h4>
+            <ul>
+              <li>Butterscotch Cold Brew</li>
+              <li>Vanilla Frappé</li>
+              <li>Hazelnut Iced Latte</li>
+              <li>Signature Milkshake</li>
+            </ul>
+          </div>
+
+          <div class="menu-card">
+            <h4>Snacks & Bites</h4>
+            <ul>
+              <li>Sourdough Toast</li>
+              <li>Brownie — Warm</li>
+              <li>Pasta Salad</li>
+              <li>Assorted Crisps & Chocolates</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <div class="testimonials">
+          <div class="testimonial">“Amazing vibes, the Butterscotch Cold Brew is life-changing.” — Asha K.</div>
+          <div class="testimonial">“Cozy, great for work — reliable WiFi and delicious chai.” — Rohan P.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="about" style="padding:70px 0">
+      <div class="container" style="text-align:center;max-width:900px">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--accent)">About ChaiVerse</h2>
+        <p style="color:#d7d7d7;line-height:1.6;margin-top:12px">ChaiVerse Cafe blends modern vibes with classic chai culture. We roast, brew and craft everything with love — perfect for remote work, meetings and casual hangouts. Our ingredients are sourced responsibly and prepared fresh for every order.</p>
+      </div>
+    </section>
+
+    <section id="contact" style="padding:70px 0;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.4))">
+      <div class="container" style="display:flex;gap:26px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+        <div style="flex:1;min-width:260px;color:#ddd">
+          <h3 style="color:var(--accent);font-family:'Playfair Display',serif">Visit or Order</h3>
+          <p style="margin-top:8px">Address: Your Street, Your City<br>Hours: 8:00 AM — 11:00 PM</p>
+          <p style="margin-top:12px">Phone: <a href="tel:+91" style="color:var(--accent);text-decoration:none">+91 98765 43210</a></p>
+          <p style="margin-top:8px">Order on WhatsApp: <a href="https://wa.me/" style="color:var(--accent);text-decoration:none">Click here</a></p>
+        </div>
+        <div style="flex:1;min-width:280px">
+          <iframe style="width:100%;height:220px;border:0;border-radius:12px" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.019..." allowfullscreen="" loading="lazy"></iframe>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px">
+        <div style="min-width:220px">© 2025 ChaiVerse Café — Crafted with ☕ in India</div>
+        <div style="color:var(--muted)">Made with ♥ — Premium Experience</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Improved steam script kept but tuned for premium look */
+    (function(){
+      const svg = document.querySelector('.wisp-svg');
+      if (!svg) return;
+
+      let WISP_COUNT = 6;
+      let INTENSITY = 1.1;
+
+      const viewW = 180, viewH = 300;
+      svg.setAttribute('viewBox', `${-viewW/2} -20 ${viewW} ${viewH}`);
+
+      const wisps = [];
+      function rand(min,max){return Math.random()*(max-min)+min}
+
+      const soft = document.createElementNS('http://www.w3.org/2000/svg','path');
+      soft.setAttribute('class','wisp-soft');
+      soft.setAttribute('d','M-50 60 C -20 10, 20 10, 50 60 C 20 30, -20 30, -50 60 Z');
+      svg.appendChild(soft);
+
+      for(let i=0;i<WISP_COUNT;i++){
+        const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('class','wisp');
+        g.appendChild(path);
+        svg.appendChild(g);
+
+        const w = {
+          el:g, pathEl:path,
+          x: rand(-30,30), y: rand(20,36), life: rand(3.6,6.2), age: rand(0,1.2), sway: rand(10,28), curl: rand(10,32), width: rand(8,20), opacity: rand(0.5,0.95)
+        };
+        g.setAttribute('transform',`translate(${w.x},${w.y})`);
+        wisps.push(w);
+      }
+
+      function easeOutQuad(t){return 1 - (1 - t)*(1 - t)}
+      function makeWispPath(progress, curl){
+        const height = - (progress * 190 + progress*progress*40);
+        const sway = Math.sin(progress * Math.PI * 2 + progress*3.14) * curl * (1 - progress);
+        const x1 = sway * 0.22; const x2 = sway * 0.58; const y1 = height * 0.32; const y2 = height * 0.66;
+        return `M 0 0 C ${x1} ${y1}, ${x2} ${y2}, ${0} ${height}`;
+      }
+
+      let last = performance.now();
+      function update(now){
+        const dt = (now - last)/1000; last = now;
+        wisps.forEach((w, idx)=>{
+          w.age += dt * (0.9 + INTENSITY*0.6);
+          let t = w.age / w.life;
+          if (t > 1.02){ w.x = rand(-34,34); w.y = rand(20,36); w.life = rand(3.4,6.6); w.age = rand(0,0.6); w.sway = rand(10,32); w.curl = rand(10,36); w.width = rand(8,22); w.opacity = rand(0.45,0.95); w.pathEl.setAttribute('stroke-width', Math.max(1.2, w.width*0.12)); w.el.setAttribute('transform',`translate(${w.x},${w.y})`); t = w.age/w.life }
+          const progress = easeOutQuad(Math.min(1,Math.max(0,t)));
+          const pathData = makeWispPath(progress, w.curl);
+          w.pathEl.setAttribute('d', pathData);
+          const rise = - (progress*120 + progress*progress*60);
+          const swayX = Math.sin(progress*Math.PI*2 + idx*1.4) * (w.sway*(1-progress));
+          const scale = 1 + progress*0.45; const alpha = (1-progress)*w.opacity;
+          const rot = Math.sin((w.age+idx)*0.9) * (6*(1-progress));
+          w.el.setAttribute('transform', `translate(${w.x + swayX},${w.y + rise}) scale(${scale}) rotate(${rot})`);
+          w.pathEl.style.opacity = alpha;
+        });
+        const avgAlpha = wisps.reduce((s,w)=>s+(1 - Math.min(1,w.age/w.life))*w.opacity,0)/wisps.length;
+        soft.style.opacity = Math.min(0.28, 0.16 + avgAlpha*0.14);
+        requestAnimationFrame(update);
+      }
+
+      wisps.forEach(w=>{ w.pathEl.setAttribute('stroke-width', Math.max(1.2, w.width*0.12)); w.pathEl.setAttribute('stroke-linecap','round'); });
+      wisps.forEach((w,i)=>{ const inner = w.pathEl.cloneNode(true); inner.style.stroke='rgba(255,255,255,0.45)'; inner.style.strokeWidth=(parseFloat(inner.getAttribute('stroke-width'))*0.55); inner.style.filter='blur(3px)'; svg.appendChild(inner); });
+      requestAnimationFrame(update);
+
+    })();
+  </script>
+</body>
+</html>
